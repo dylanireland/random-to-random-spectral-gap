@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "The sharp spectral gap of random-to-random shuffling on linear extensions"
+type: software
+authors:
+  - family-names: Ireland
+    given-names: Dylan
+version: 1.0.0
+date-released: 2026-12-24
+license: MIT
+abstract: >-
+  In 2014 Ayyer, Schilling and Thiery conjectured that for random-to-random shuffling on the linear
+  extensions of a finite poset with n elements that is not a chain, the second largest eigenvalue is at most
+  (1+1/n)(1-2/n), with equality exactly for disconnected posets. This repository has a paper that proves the
+  conjecture and two programs that check it on small posets. Not peer reviewed. The programs are under the MIT
+  License. The paper and the text are under the Creative Commons Attribution 4.0 International License
+  (CC BY 4.0).
+keywords:
+  - random-to-random shuffling
+  - linear extension
+  - poset
+  - spectral gap
+  - Markov chain

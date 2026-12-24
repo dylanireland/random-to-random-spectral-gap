@@ -1,0 +1,909 @@
+% The sharp spectral gap of random-to-random shuffling on linear extensions. Dylan Ireland, December 2026.
+% One file, the references are at the end. Compile with pdflatex, two runs.
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The sharp spectral gap of random-to-random shuffling on linear extensions}, pdfauthor={Dylan Ireland}}
+
+\setlength{\textwidth}{6.2in}
+\setlength{\oddsidemargin}{0.15in}
+\setlength{\evensidemargin}{0.15in}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\numberwithin{equation}{section}
+
+\newcommand{\LL}{\mathcal L}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\|#1\|}
+\newcommand{\file}[1]{\texttt{#1}}
+
+\title[Random-to-random shuffling on linear extensions]{The sharp spectral gap of random-to-random shuffling on linear extensions}
+\author{Dylan Ireland}
+\date{December 2026}
+\subjclass[2020]{60J10, 06A07, 05A20, 15A42}
+\keywords{random-to-random shuffling, linear extension, poset, spectral gap, Markov chain, FKG inequality}
+
+\begin{document}
+
+\begin{abstract}
+Ayyer, Schilling and Thi\'ery extended random-to-random card shuffling to the linear extensions of a finite
+poset $P$ with $n$ elements: a random letter of the linear extension walks to a random position, and whenever
+its next neighbor on the way is comparable to it, the two stay in place and the walk goes on with this
+neighbor. They conjectured in 2014 that for every poset that is not a chain the second largest eigenvalue of
+this Markov chain is at most $(1+1/n)(1-2/n)$, with equality exactly for disconnected posets. For antichains
+and disjoint unions of chains this follows from the spectrum found by Dieker and Saliola. Wang proved in 2026
+that the spectral gap is at least $(n+1)/n^2$ for every poset, while the conjecture asks for $(n+2)/n^2$. We
+prove the conjecture. For a poset with $r\ge2$ connected components the extremal eigenvalue has multiplicity
+$r-1$. The proof of the bound reveals the linear extension letter by letter and is an induction on the number
+of letters that are still unknown. It uses two facts about the order: an inequality of Fishburn for two minimal
+elements, which follows from the FKG inequality, and an identity for three consecutive letters. The rest of it
+is linear algebra and comes down to a form in two variables with an explicit positive determinant.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{The shuffle}
+
+Let $P$ be a finite poset with $n$ elements. We write a linear extension of $P$ as a word $x=x_1x_2\cdots x_n$
+in which every element of $P$ occurs once and in which $x_i<x_j$ in $P$ implies $i<j$. Let $\LL(P)$ be the set of
+these words and $e(P)$ their number. For $1\le k\le n-1$ let $\tau_k$ be the map from $\LL(P)$ to itself that
+exchanges the letters $x_k$ and $x_{k+1}$ if they are incomparable in $P$, and leaves $x$ as it is otherwise.
+This map is an involution.
+
+Ayyer, Schilling and Thi\'ery \cite{AST} introduced the following Markov chain on $\LL(P)$. One step chooses two
+positions $i$ and $j$ in $\{1,\dots,n\}$, independently and uniformly at random, and applies to the word the maps
+\[
+  \tau_i,\ \tau_{i+1},\ \dots,\ \tau_{j-1}\quad\text{if } i\le j,\qquad\qquad
+  \tau_{i-1},\ \tau_{i-2},\ \dots,\ \tau_j\quad\text{if } i>j,
+\]
+one after the other in this order. We write $x\cdot T_{ij}$ for the result. So the transition matrix is
+\begin{equation}\label{eq:M}
+  M(x,y)=\frac1{n^2}\,\bigl|\{(i,j): x\cdot T_{ij}=y\}\bigr|\qquad(x,y\in\LL(P)).
+\end{equation}
+The letter at position $i$ walks step by step to position $j$. When the next letter on its way is comparable to
+it, the two stay where they are, and the walk goes on with this next letter. For example, let
+$P=\{a,b,c,d\}$ with $a<b$ as the only relation. In the word $acbd$ the move $T_{14}$ first exchanges $a$ and $c$.
+Then $a$ is stopped by $b$, and $b$ goes on and changes places with $d$. The result is $cadb$. If $P$ is an
+antichain, no letter is ever stopped, and the chain is the random-to-random shuffle of a deck of $n$ cards: take
+out a random card and put it back at a random position.
+
+The map $x\mapsto x\cdot T_{ji}$ is the inverse of $x\mapsto x\cdot T_{ij}$. Hence $M$ is symmetric, its eigenvalues
+are real, and the largest one is $1$. If $P$ is a chain, there is only one word, so chains are excluded in what
+follows. A poset is called \emph{disconnected} if its Hasse diagram is not connected as a graph. The connected
+components do not change if we join every two comparable elements instead, because between two comparable
+elements there is always a chain of covering relations.
+
+\begin{conjecture}[Ayyer, Schilling and Thi\'ery {\cite[Conjecture 1.1]{AST}}]\label{conj:AST}
+Let $P$ be a finite poset with $n$ elements that is not a chain. Then the second largest eigenvalue $\lambda_2$ of
+$M$ satisfies
+\begin{equation}\label{eq:conj}
+  \lambda_2\le\Bigl(1+\frac1n\Bigr)\Bigl(1-\frac2n\Bigr),
+\end{equation}
+with equality if and only if $P$ is disconnected. Furthermore, all eigenvalues of $M$ are nonnegative.
+\end{conjecture}
+
+\subsection{What was known}
+
+The last statement of the conjecture follows at once from the factorization of $M$ that is noted in \cite{AST}, see
+Lemma~\ref{lem:factor}. The rest was known in the following cases.
+
+The random-to-random shuffle of a deck of cards goes back to Diaconis and Saloff-Coste \cite{DSC},
+\cite[Section 8.2]{DSCsurvey}. Uyemura-Reyes \cite{UR} showed that $(1+1/n)(1-2/n)$ is one of its eigenvalues.
+Dieker and Saliola \cite{DS} found all eigenvalues and eigenspaces, also for decks in which some cards are equal. For a
+deck of $n$ cards of $r\ge2$ different kinds the second largest eigenvalue is $(1+1/n)(1-2/n)$, with multiplicity $r-1$
+\cite[Corollary 6]{DS}. Bernstein and Nestoridi \cite{BN} used these results to prove an upper bound for the mixing
+time. Together with a lower bound of Subag \cite{Subag} this shows that the shuffle of $n$ different cards has a cutoff
+at $\frac34n\log n$ steps.
+
+For posets Ayyer, Schilling and Thi\'ery proved the conjecture for disjoint unions of chains
+\cite[Proposition 3.1]{AST}. A union of $r$ chains behaves like a deck with $r$ kinds of cards. They also proved that
+$(1+1/n)(1-2/n)$ is an eigenvalue for every disconnected poset \cite[Corollary 3.6]{AST}, and that the bound
+\eqref{eq:conj} holds for two chains with the additional relation that the least element of one chain is below the
+greatest element of the other \cite[Theorem 3.3]{AST}. They checked the conjecture numerically, in double precision, for
+all posets with at most $7$ elements and for many with $8$ elements \cite[Section 3.1]{AST}.
+
+In November 2026 Wang \cite{Wang} proved with optimal transport on the order polytope that the spectral gap
+$1-\lambda_2$ is at least $(n+1)/n^2$ for every poset \cite[Corollary 1.4]{Wang}. Conjecture~\ref{conj:AST} says that
+it is at least $(n+2)/n^2$. The same work shows that the chain mixes in $O(n\log n)$ steps, which was another
+conjecture of \cite{AST}. Wang also obtained the lower bound $(n+2)/n^2$ for the gap of ordinal sums in which every
+summand with more than one linear extension has at most $n/2$ elements \cite[Corollary 6.1]{Wang}, and stated an
+inequality for functions on the order polytope that is equivalent to \eqref{eq:conj} \cite[(A.3)]{Wang}. The general
+case remained open.
+
+\subsection{The result}
+
+\begin{theorem}\label{thm:main}
+Conjecture~\ref{conj:AST} is true: for every finite poset $P$ with $n$ elements that is not a chain we have
+$\lambda_2\le(1+1/n)(1-2/n)$, with equality if and only if $P$ is disconnected. If $P$ has $r\ge2$ connected components,
+then the eigenvalue $(1+1/n)(1-2/n)$ has multiplicity $r-1$. Its eigenspace consists of the functions
+\[
+  G_c(x)=\sum_{i=1}^n i\,c(x_i)\qquad(x\in\LL(P)),
+\]
+where $c$ runs through the real functions on $P$ that are constant on every component and satisfy
+$\sum_{q\in P}c(q)=0$.
+\end{theorem}
+
+Since $(1+1/n)(1-2/n)=1-(n+2)/n^2$, the relaxation time $1/(1-\lambda_2)$ is at most $n^2/(n+2)$ for every poset that is
+not a chain, with equality exactly for the disconnected ones. This consequence of the conjecture was noted in
+\cite[Section 2.1]{AST}. We do not improve the bound of Wang for the mixing time. Its order $n\log n$ is the right one for
+antichains.
+
+\subsection{The idea of the proof}
+
+We reveal the word from left to right. Let $D_k$ be the space of the functions that depend only on the first $k$
+letters and have mean $0$ as soon as the first $k-1$ letters are given. Every function on $\LL(P)$ is a constant plus a
+sum of parts in $D_1,D_2,\dots,D_{n-1}$. If we regard $\tau_k$ as an operator on functions, it mixes only the parts in
+$D_k$ and $D_{k+1}$. Let $A_k$ be the sum of the operators that belong to the walks from position $k$ to the positions
+$k,k+1,\dots,n$. Then $n^2M=A_1^*A_1$ and $A_k=1+\tau_kA_{k+1}$, so it is natural to look for a bound for the norm of
+$A_k$ by downward induction on $k$. The inequality that we carry along is stronger than a bound for the norm: it
+contains an additional function $V\in D_k$ that can be chosen freely (Proposition~\ref{prop:main}).
+
+In the proof of the bound the order of $P$ enters in two places only. The first is an inequality of Fishburn
+\cite{Fishburn} for two minimal elements of a poset, which follows from the FKG inequality
+(Lemmas~\ref{lem:fishburn} and~\ref{lem:first}). The second is an identity for three consecutive letters
+(Lemma~\ref{lem:three}). It takes the place of the braid relation
+$\tau_k\tau_{k+1}\tau_k=\tau_{k+1}\tau_k\tau_{k+1}$, which holds for all $k$ if and only if $P$ is a disjoint union of
+chains \cite[Proposition 2.2]{AKS}. The rest of this proof is linear algebra. The step of the induction is an identity
+between quadratic forms (Lemma~\ref{lem:step}), and what has to be shown in the end is that a form in two real variables
+is positive definite. Its determinant has a short closed form, see~\eqref{eq:det}.
+
+Section~\ref{sec:operators} introduces the operators. Section~\ref{sec:order} contains the two facts about the order,
+and Sections~\ref{sec:induction} and~\ref{sec:positive} the induction. In Section~\ref{sec:equality} we show that
+equality occurs only for disconnected posets, and in Section~\ref{sec:eigenfunctions} we compute the eigenfunctions and
+complete the proof of the theorem. Section~\ref{sec:programs} describes two programs that check the statements for small
+posets. The proof does not use them.
+
+\section{Operators on functions of words}\label{sec:operators}
+
+From now on $P$ is a poset with $n\ge2$ elements that is not a chain, and $L=\LL(P)$. All functions are real functions
+on $L$, unless something else is said. Let
+\[
+  \ip fg=\frac1{|L|}\sum_{x\in L}f(x)g(x),\qquad \norm f^2=\ip ff .
+\]
+The \emph{mean} of $f$ is $\ip f1$. Adjoint operators, written with a star, and orthogonality refer to this inner
+product. For a self-adjoint operator $B$ on a space of functions, $B\ge0$ means that $\ip f{Bf}\ge0$ for all $f$ in this
+space. Then $\ip f{Bf}=0$ only if $Bf=0$.
+
+We use the letter $\tau_k$ also for the operator $(\tau_kf)(x)=f(\tau_kx)$. Since the map $\tau_k$ is an involution, the
+operator is self-adjoint, $\tau_k^2=1$ and $\norm{\tau_kf}=\norm f$. In a product of operators the leftmost factor acts
+first on the word: $(\tau_k\tau_lf)(x)=(\tau_lf)(\tau_kx)=f(\tau_l(\tau_kx))$. For $1\le k\le n$ let
+\begin{equation}\label{eq:A}
+  A_k=\sum_{j=k}^n\tau_k\tau_{k+1}\cdots\tau_{j-1},
+\end{equation}
+where the summand for $j=k$ is the identity. Thus $A_n=1$, and $A_k=1+\tau_kA_{k+1}$ for $k<n$.
+
+\begin{lemma}\label{lem:factor}
+Let $M$ act on functions by $(Mf)(x)=\sum_{y\in L}M(x,y)f(y)$. Then $n^2M=A_1^*A_1$. In particular, all eigenvalues of
+$M$ are nonnegative.
+\end{lemma}
+
+\begin{proof}
+By \eqref{eq:M} we have $n^2(Mf)(x)=\sum_{i,j}f(x\cdot T_{ij})$. On the other hand,
+\[
+  A_1^*A_1=\sum_{i,j=1}^n\tau_{i-1}\cdots\tau_2\tau_1\,\tau_1\tau_2\cdots\tau_{j-1}.
+\]
+Since $\tau_l^2=1$ for all $l$, the factors in the middle cancel in pairs. What remains is
+$\tau_i\tau_{i+1}\cdots\tau_{j-1}$ if $i\le j$, and $\tau_{i-1}\tau_{i-2}\cdots\tau_j$ if $i>j$. This is the operator that
+sends $f$ to the function $x\mapsto f(x\cdot T_{ij})$.
+\end{proof}
+
+Hence $n^2\ip g{Mg}=\norm{A_1g}^2$ for every function $g$. The constant functions are eigenfunctions of $M$ with
+eigenvalue $1$. Since $M$ is self-adjoint, it maps the space of the functions with mean $0$ to itself. We shall prove
+\begin{equation}\label{eq:bound}
+  \norm{A_1g}^2\le(n+1)(n-2)\,\norm g^2\qquad\text{for every function $g$ with mean $0$.}
+\end{equation}
+Note that $(1+\frac1n)(1-\frac2n)=(n+1)(n-2)/n^2<1$. So \eqref{eq:bound} shows that the eigenvalue $1$ of $M$ is simple,
+that $\lambda_2$ is the largest eigenvalue of $M$ on the functions with mean $0$, and that \eqref{eq:conj} holds.
+Moreover, it says that the operator $(n+1)(n-2)-n^2M$ is nonnegative on the functions with mean $0$. Therefore a
+function $g$ with mean $0$ satisfies
+\begin{equation}\label{eq:equality}
+  n^2Mg=(n+1)(n-2)\,g\quad\text{if and only if}\quad\norm{A_1g}^2=(n+1)(n-2)\,\norm g^2 .
+\end{equation}
+
+\subsection*{Functions of the first letters}
+
+For $0\le k\le n$ let $(Q_kf)(x)$ be the mean of $f$ over all words in $L$ that begin with $x_1\cdots x_k$. Then $Q_k$
+is the orthogonal projection onto the functions that depend only on the first $k$ letters. The function $Q_0f$ is
+constant, its value is the mean of $f$, and $Q_{n-1}=Q_n=1$ because the first $n-1$ letters determine the word. For
+$j\le k$ we have $Q_jQ_k=Q_kQ_j=Q_j$. So $Q_k-Q_{k-1}$ is an orthogonal projection for $1\le k\le n$. Let $D_k$ be its
+range. It consists of the functions that depend only on the first $k$ letters and have mean $0$ on every set of words
+with given first $k-1$ letters. We have $D_n=0$, and some of the other spaces $D_k$ can be $0$ as well. The spaces
+$D_1,\dots,D_{n-1}$ are orthogonal to each other and to the constants, and every function $f$ is the sum of its mean and of
+its parts $(Q_k-Q_{k-1})f$ in $D_k$.
+
+\begin{lemma}\label{lem:commute}
+Let $1\le k\le n-1$.
+\begin{enumerate}
+\item[(a)] If $f$ depends only on the first $k-1$ letters, then $\tau_kf=f$. In particular, $\tau_kf=f$ for all
+$f\in D_j$ with $j<k$.
+\item[(b)] The operator $\tau_k$ maps $D_k\oplus D_{k+1}$ to itself, and it maps $D_i$ to itself for every $i\ge k+2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) The map $\tau_k$ does not change the first $k-1$ letters.
+
+(b) By (a) we have $\tau_kQ_j=Q_j$ for $j<k$, and by taking adjoints $Q_j\tau_k=Q_j$. Now let $j>k$. The map $\tau_k$
+changes only the first $k+1\le j$ letters, in a way that depends only on these letters. So two words have the same first
+$j$ letters if and only if their images under $\tau_k$ have the same first $j$ letters. Thus the map $\tau_k$
+permutes the sets of words with given first $j$ letters, and this gives $\tau_kQ_j=Q_j\tau_k$. We have shown that $\tau_k$
+commutes with every $Q_j$ except possibly $Q_k$. So it commutes with $Q_{k+1}-Q_{k-1}$, which is the projection onto
+$D_k\oplus D_{k+1}$, and with $Q_i-Q_{i-1}$ for $i\ge k+2$.
+\end{proof}
+
+Hence for $1\le k\le n-1$ and $a\in D_k$ we can write
+\begin{equation}\label{eq:RS}
+  \tau_ka=R_ka+S_ka,\qquad R_ka\in D_k,\quad S_ka\in D_{k+1}.
+\end{equation}
+For $a,a'\in D_k$ we have $\ip{R_ka}{a'}=\ip{\tau_ka}{a'}=\ip a{\tau_ka'}=\ip a{R_ka'}$. So $R_k$ is a self-adjoint
+operator on $D_k$. Moreover $\norm{R_ka}^2+\norm{S_ka}^2=\norm a^2$, and therefore the eigenvalues of $R_k$ lie in
+$[-1,1]$. For $k=n-1$ we have $S_{n-1}=0$, since $D_n=0$.
+
+\section{Two facts about the order}\label{sec:order}
+
+\subsection{The first letter}
+
+For elements $i,j$ of a poset $Q$ let $Q-i$ and $Q-i-j$ be the posets that are left when $i$, or $i$ and $j$, are removed.
+
+\begin{lemma}[Fishburn]\label{lem:fishburn}
+Let $Q$ be a poset with $N\ge2$ elements, and let $i$ and $j$ be two different minimal elements of $Q$. Then
+\[
+  (N-1)\,e(Q)\,e(Q-i-j)\ge N\,e(Q-i)\,e(Q-j).
+\]
+\end{lemma}
+
+This is a special case of an inequality of Fishburn \cite{Fishburn}. For $N>2$ it is, in the form above, the lower bound
+in \cite[Theorem 1.1]{CP}, where Chan and Pak also prove an upper bound. For $N=2$ both sides are equal to $2$. For
+completeness we give a proof with the order polytope \cite{Stanley}.
+
+\begin{proof}
+For a poset $K$ with $q$ elements let $O(K)$ be the set of all $t\in[0,1]^K$ such that $t_c\le t_d$ whenever $c<d$ in
+$K$. Up to a set of measure $0$, it is the disjoint union of the simplices $\{0<t_{x_1}<t_{x_2}<\dots<t_{x_q}<1\}$, one for
+every linear extension $x$ of $K$. So its volume is $e(K)/q!$.
+
+Now let $K=Q-i-j$. For $t\in O(K)$ let $u(t)$ be the minimum of $1$ and all $t_c$ with $c>i$, and let $v(t)$ be the
+minimum of $1$ and all $t_c$ with $c>j$. The elements $i$ and $j$ are minimal, and hence incomparable. So a point of
+$O(Q)$ consists of a point $t\in O(K)$ and of two numbers $t_i\in[0,u(t)]$ and $t_j\in[0,v(t)]$, and we get
+\begin{equation}\label{eq:volumes}
+  \frac{e(Q)}{N!}=\int uv,\qquad\frac{e(Q-j)}{(N-1)!}=\int u,\qquad\frac{e(Q-i)}{(N-1)!}=\int v,\qquad
+  \frac{e(K)}{(N-2)!}=\int 1,
+\end{equation}
+where all integrals are taken over $O(K)$. (For $N=2$ this is a single point of measure $1$, and all four numbers are
+$1$.) The functions $u$ and $v$ are increasing in every coordinate. With any two points $O(K)$ also contains their
+coordinatewise minimum and maximum. So the inequality of Fortuin, Kasteleyn and Ginibre \cite{FKG} gives
+\begin{equation}\label{eq:fkg}
+  \int uv\cdot\int1\;\ge\;\int u\cdot\int v .
+\end{equation}
+The theorem in \cite{FKG} is about finite distributive lattices. We apply it, with the counting measure, to the points
+of $O(K)$ whose coordinates are multiples of $1/l$, divide both sides by $l^{2(N-2)}$, and let $l$ tend to infinity.
+From \eqref{eq:volumes} and \eqref{eq:fkg} we get
+\[
+  e(Q)\,e(K)\ge\frac{N!\,(N-2)!}{(N-1)!\,(N-1)!}\;e(Q-i)\,e(Q-j)=\frac N{N-1}\;e(Q-i)\,e(Q-j). \qedhere
+\]
+\end{proof}
+
+\begin{lemma}\label{lem:first}
+Let $1\le k\le n-1$. Then $\ip a{R_ka}\le-\frac1{n-k}\norm a^2$ for every $a\in D_k$.
+\end{lemma}
+
+\begin{proof}
+Fix the first $k-1$ letters. The words in $L$ that begin with them are obtained by adding the linear extensions
+$y=y_1y_2\cdots y_N$ of the poset $Q$ that is formed by the other $N=n-k+1\ge2$ elements. On these words $a$ is a function
+of $y_1$ and has mean $0$, and $\tau_k$ exchanges $y_1$ and $y_2$ if they are incomparable. Since
+$\ip a{R_ka}=\ip a{\tau_ka}$, it is enough to prove the following. If $Q$ is a poset with $N\ge2$ elements, and $h$ is a
+function on $\LL(Q)$ with mean $0$ that depends only on the first letter, then
+\begin{equation}\label{eq:first}
+  \ip h{\tau_1h}\le-\frac1{N-1}\norm h^2 .
+\end{equation}
+The claim follows by averaging over the possible choices of the first $k-1$ letters.
+
+The first letter of a word is a minimal element of $Q$. A minimal element $i$ is the first letter of $e(Q-i)$ words, that
+is, with probability $\pi_i=e(Q-i)/e(Q)$. Let $h(i)$ be the value of $h$ on these words. Since the map $\tau_1$ permutes
+the words, we have
+\[
+  \norm h^2-\ip h{\tau_1h}=\tfrac12\norm{h-\tau_1h}^2 .
+\]
+The function $h-\tau_1h$ is $0$ on every word $y$ in which $y_1$ and $y_2$ are comparable. In every other word $y_2=j$ is
+minimal as well, because $y_1=i$ is the only letter before it and is not below it, and $h-\tau_1h$ has the value
+$h(i)-h(j)$. Conversely, for two different minimal elements $i$ and $j$ there are $e(Q-i-j)$ words that begin with $ij$.
+With Lemma~\ref{lem:fishburn} we get
+\begin{align*}
+  \norm h^2-\ip h{\tau_1h}&=\frac12\sum_{i\ne j}\frac{e(Q-i-j)}{e(Q)}\bigl(h(i)-h(j)\bigr)^2\\
+  &\ge\frac N{N-1}\cdot\frac12\sum_{i\ne j}\pi_i\pi_j\bigl(h(i)-h(j)\bigr)^2=\frac N{N-1}\norm h^2,
+\end{align*}
+where the sums run over all ordered pairs of different minimal elements, and the last step uses $\sum_i\pi_i=1$ and
+$\sum_i\pi_ih(i)=0$. This is \eqref{eq:first}.
+\end{proof}
+
+For $1\le k\le n-1$ we put
+\[
+  Y_k=-\bigl(1+(n-k)R_k\bigr),
+\]
+a self-adjoint operator on $D_k$. By Lemma~\ref{lem:first}, and because the eigenvalues of $R_k$ are at least $-1$, all
+eigenvalues of $Y_k$ lie in the interval
+\begin{equation}\label{eq:Y}
+  0\le y\le n-k-1 .
+\end{equation}
+In particular $Y_{n-1}=0$, which means $R_{n-1}=-1$.
+
+\subsection{Three consecutive letters}
+
+\begin{lemma}\label{lem:three}
+Let $1\le k\le n-2$, and let $a$ be a function that depends only on the first $k$ letters. Then
+\begin{equation}\label{eq:beta}
+  \beta_k(a):=\ip{\tau_ka}{\tau_{k+1}\tau_ka}-\ip a{\tau_ka}=\frac1{2|L|}\sum_x\bigl(a(x)-a(\tau_kx)\bigr)^2\ge0,
+\end{equation}
+where the sum is over all $x\in L$ such that $x_k$ and $x_{k+1}$ are incomparable and both of them are below $x_{k+2}$.
+\end{lemma}
+
+If $\tau_k$ and $\tau_{k+1}$ satisfy the braid relation, then $\tau_{k+1}a=a$ shows directly that
+$\ip{\tau_ka}{\tau_{k+1}\tau_ka}=\ip a{\tau_{k+1}\tau_k\tau_{k+1}a}=\ip a{\tau_ka}$. So $\beta_k(a)$ can differ from $0$ only
+where the braid relation fails.
+
+\begin{proof}
+We divide $L$ into classes: two words are in the same class if they have the same letters at all positions except
+possibly $k$, $k+1$ and $k+2$. In the words of one class these three positions contain the same three elements of $P$, in
+all orders that respect the relations among these three. The maps $\tau_k$ and $\tau_{k+1}$ map every class to itself,
+and within a class $a(x)$ depends only on the letter $x_k$. For a letter $\xi$ we write $a(\xi)$ for the value of $a$ on the
+words of the class with $x_k=\xi$.
+
+For $x\in L$ let $x'$ be the letter at position $k$ of $\tau_kx$, and let $x''$ be the letter at position $k$ of
+$\tau_k(\tau_{k+1}x)$. Since $(\tau_{k+1}\tau_ka)(x)=a(\tau_k(\tau_{k+1}x))$, the two scalar products in \eqref{eq:beta} are the
+means of $a(x')a(x'')$ and of $a(x_k)a(x')$ over all $x\in L$. We compare the sums of these two products over one class. Up to
+the names of the letters there are five possibilities for the relations among the three elements, and
+Table~\ref{tab:three} lists the letters $x_k$, $x'$ and $x''$ for all words.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{llccc}
+\toprule
+relations & $x_kx_{k+1}x_{k+2}$ & $x_k$ & $x'$ & $x''$\\
+\midrule
+none & $\xi\eta\zeta$, for all six orders & $\xi$ & $\eta$ & $\zeta$\\
+\midrule
+$\xi<\eta$ & $\xi\eta\zeta$ & $\xi$ & $\xi$ & $\zeta$\\
+ & $\xi\zeta\eta$ & $\xi$ & $\zeta$ & $\xi$\\
+ & $\zeta\xi\eta$ & $\zeta$ & $\xi$ & $\xi$\\
+\midrule
+$\xi<\eta$, $\xi<\zeta$ & $\xi\eta\zeta$ & $\xi$ & $\xi$ & $\xi$\\
+ & $\xi\zeta\eta$ & $\xi$ & $\xi$ & $\xi$\\
+\midrule
+$\xi<\eta<\zeta$ & $\xi\eta\zeta$ & $\xi$ & $\xi$ & $\xi$\\
+\midrule
+$\xi<\zeta$, $\eta<\zeta$ & $\xi\eta\zeta$ & $\xi$ & $\eta$ & $\eta$\\
+ & $\eta\xi\zeta$ & $\eta$ & $\xi$ & $\xi$\\
+\bottomrule
+\end{tabular}
+\caption{The letter at position $k$ of $x$, of $\tau_kx$ and of $\tau_k(\tau_{k+1}x)$.}
+\label{tab:three}
+\end{table}
+
+In the first case both sums run over all ordered pairs of different letters, and they are equal. In the second case both
+sums are $a(\xi)^2+2a(\xi)a(\zeta)$. In the third case both are $2a(\xi)^2$, and in the fourth both are $a(\xi)^2$. In the last
+case they are $a(\xi)^2+a(\eta)^2$ and $2a(\xi)a(\eta)$. The difference is
+\[
+  \bigl(a(\xi)-a(\eta)\bigr)^2=\frac12\sum_x\bigl(a(x)-a(\tau_kx)\bigr)^2,
+\]
+where the sum is over the two words $x$ of the class. A word $x$ belongs to a class of the last kind exactly if $x_k$ and
+$x_{k+1}$ are incomparable and both are below $x_{k+2}$. This proves \eqref{eq:beta}.
+\end{proof}
+
+The next lemma connects the two facts.
+
+\begin{lemma}\label{lem:SYS}
+Let $1\le k\le n-2$ and $a\in D_k$. Then
+\[
+  \ip{S_ka}{Y_{k+1}S_ka}=\ip a{Y_k(1-R_k)a}-(n-k-1)\,\beta_k(a).
+\]
+\end{lemma}
+
+\begin{proof}
+Write $R=R_k$, $S=S_k$ and $p=n-k$. The function $Ra$ depends only on the first $k$ letters, so $\tau_{k+1}Ra=Ra$ by
+Lemma~\ref{lem:commute}(a). Moreover $Sa$ is orthogonal to $Ra$. Hence $\ip{Ra}{\tau_{k+1}Sa}=\ip{\tau_{k+1}Ra}{Sa}=0$ and
+\[
+  \ip{\tau_ka}{\tau_{k+1}\tau_ka}=\ip{Ra+Sa}{Ra+\tau_{k+1}Sa}=\norm{Ra}^2+\ip{Sa}{R_{k+1}Sa}.
+\]
+By the definition of $\beta_k(a)$ this gives $\ip{Sa}{R_{k+1}Sa}=\beta_k(a)+\ip a{(R-R^2)a}$. Since
+$Y_{k+1}=-(1+(p-1)R_{k+1})$ and $\norm{Sa}^2=\ip a{(1-R^2)a}$, we get
+\[
+  \ip{Sa}{Y_{k+1}Sa}=-\ip a{(1-R^2)a}-(p-1)\ip a{(R-R^2)a}-(p-1)\beta_k(a).
+\]
+Now $(1-R^2)+(p-1)(R-R^2)=\bigl(1+R+(p-1)R\bigr)(1-R)=(1+pR)(1-R)=-Y_k(1-R)$.
+\end{proof}
+
+\section{The induction}\label{sec:induction}
+
+For a function $g$ and $1\le k\le n$ let
+\[
+  g_k=(Q_k-Q_{k-1})g,\qquad g_{\ge k}=g-Q_{k-1}g=g_k+g_{k+1}+\dots+g_{n-1},\qquad w_k=A_kg_{\ge k}.
+\]
+So $g_k$ is the part of $g$ in $D_k$. Let $k\le n-1$. The operator $A_{k+1}$ is a sum of $n-k$ products of operators
+$\tau_l$ with $l>k$, so $A_{k+1}g_k=(n-k)g_k$ by Lemma~\ref{lem:commute}(a). With $A_k=1+\tau_kA_{k+1}$ and
+$g_{\ge k}=g_k+g_{\ge k+1}$ we get
+\begin{equation}\label{eq:rec}
+  w_k=g_{\ge k}+\tau_k\bigl((n-k)g_k+w_{k+1}\bigr)\quad(1\le k\le n-1),\qquad w_n=0.
+\end{equation}
+By Lemma~\ref{lem:commute}(b) and downward induction on $k$, the function $w_k$ lies in $D_k\oplus\dots\oplus D_{n-1}$.
+
+For an integer $m\ge2$ let
+\[
+  \kappa_m=\frac{m+1}m,\qquad\sigma_m=(m+1)(m-2).
+\]
+For $1\le k\le n-1$ we put $m=n-k+1$. This is the number of letters that are still unknown when the first $k-1$ letters
+are given. For a function $g$ and for $V\in D_k$ let
+\begin{equation}\label{eq:Delta}
+  \Delta_k(g,V)=\sigma_m\norm{g_{\ge k}}^2-\norm{w_k}^2-2\kappa_m\ip{w_k}V+\ip V{Y_kV}.
+\end{equation}
+
+\begin{proposition}\label{prop:main}
+Let $1\le k\le n-1$. Then $\Delta_k(g,V)\ge0$ for every function $g$ and every $V\in D_k$.
+\end{proposition}
+
+If $k=1$, $V=0$, and $g$ has mean $0$, then $m=n$, $g_{\ge1}=g$ and $w_1=A_1g$. So the proposition contains the bound
+\eqref{eq:bound}. In the step from $k+1$ to $k$ we shall need $\Delta_{k+1}(g,V')$ for a function $V'\ne0$ even when $V=0$.
+The step is based on an identity.
+
+\begin{lemma}\label{lem:step}
+Let $1\le k\le n-2$, $m=n-k+1$ and $p=m-1=n-k$. Let $g$ be a function and $V,C\in D_k$. Put
+\[
+  a=g_k,\qquad b=g_{k+1},
+\]
+let $w$ be the part of $w_{k+1}$ in $D_{k+1}$, and let $u_i$ be the part of $w_{k+1}$ in $D_i$ for $k+2\le i\le n-1$. Then
+\begin{equation}\label{eq:step}
+\begin{aligned}
+  \Delta_k(g,V)={}&\kappa_m\Delta_{k+1}(g,S_kC)+H_k(a,b,w;V,C)\\
+  &+\frac1m\sum_{i=k+2}^{n-1}\norm{mg_i-\tau_ku_i}^2+\kappa_m(m-2)\,\beta_k(C),
+\end{aligned}
+\end{equation}
+where, with $R=R_k$, $S=S_k$, $Y=Y_k$ and $\kappa=\kappa_m$,
+\begin{align}
+  H_k(a,b,w;V,C)={}&\ip a{(m-2+2Y)a}+m\norm b^2+\frac1m\norm w^2\notag\\
+  &-2p\ip{Sa}b-2\ip{Sa}w-2\ip{\tau_kw}b\label{eq:H}\\
+  &+\frac{2(m+1)}p\ip w{SC}-\kappa\ip C{Y(1-R)C}\notag\\
+  &+2\kappa\ip{Ya}V-2\kappa\ip w{SV}+\ip V{YV}.\notag
+\end{align}
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:commute}(b), $\tau_k$ maps $D_k\oplus D_{k+1}$ and every $D_i$ with $i\ge k+2$ to itself. So
+\eqref{eq:rec} shows that $w_k$ has the part
+\[
+  z=a+b+\tau_k(pa+w)
+\]
+in $D_k\oplus D_{k+1}$, and the part $g_i+\tau_ku_i$ in $D_i$ for $i\ge k+2$. Hence
+\begin{equation}\label{eq:wk}
+  \norm{w_k}^2+2\kappa\ip{w_k}V=\norm z^2+2\kappa\ip zV+\sum_{i\ge k+2}\norm{g_i+\tau_ku_i}^2 .
+\end{equation}
+Since $\norm{\tau_ku_i}=\norm{u_i}$, expanding the squares gives
+\begin{equation}\label{eq:gi}
+  \norm{g_i+\tau_ku_i}^2=(m+1)\norm{g_i}^2+\kappa\norm{u_i}^2-\frac1m\norm{mg_i-\tau_ku_i}^2 .
+\end{equation}
+
+Next we write out $\Delta_{k+1}(g,SC)$. Here $m-1$ takes the place of $m$, and $\kappa_{m-1}=m/p$. By
+Lemma~\ref{lem:SYS} with $n-k-1=m-2$ we have $\ip{SC}{Y_{k+1}SC}=\ip C{Y(1-R)C}-(m-2)\beta_k(C)$. So
+\begin{align*}
+  \Delta_{k+1}(g,SC)={}&\sigma_{m-1}\Bigl(\norm b^2+\sum_{i\ge k+2}\norm{g_i}^2\Bigr)-\norm w^2-\sum_{i\ge k+2}\norm{u_i}^2\\
+  &-\frac{2m}p\ip w{SC}+\ip C{Y(1-R)C}-(m-2)\beta_k(C).
+\end{align*}
+We multiply this by $\kappa$ and use $\kappa m=m+1$ and
+\[
+  \kappa\sigma_{m-1}=\frac{m+1}m\cdot m(m-3)=(m+1)(m-3)=\sigma_m-(m+1).
+\]
+Then we subtract the result from $\Delta_k(g,V)$, in which we insert \eqref{eq:wk} and \eqref{eq:gi}. The terms
+with $\norm{g_i}^2$ and with $\norm{u_i}^2$ cancel for $i\ge k+2$, and we obtain
+\[
+  \Delta_k(g,V)-\kappa\Delta_{k+1}(g,SC)=H+\frac1m\sum_{i\ge k+2}\norm{mg_i-\tau_ku_i}^2+\kappa(m-2)\beta_k(C)
+\]
+with
+\begin{equation}\label{eq:Hraw}
+\begin{aligned}
+  H={}&\sigma_m\norm a^2+(m+1)\norm b^2+\kappa\norm w^2-\norm z^2-2\kappa\ip zV+\ip V{YV}\\
+  &+\frac{2(m+1)}p\ip w{SC}-\kappa\ip C{Y(1-R)C}.
+\end{aligned}
+\end{equation}
+
+It remains to show that $H$ is the form in \eqref{eq:H}. The functions $a\in D_k$ and $b,w\in D_{k+1}$ satisfy
+$\ip ab=\ip aw=0$, and $\ip a{\tau_kw}=\ip{\tau_ka}w=\ip{Sa}w$. Hence
+\begin{align*}
+  \norm z^2&=\norm{a+b}^2+\norm{pa+w}^2+2\ip{a+b}{\tau_k(pa+w)}\\
+  &=(1+p^2)\norm a^2+\norm b^2+\norm w^2+2p\ip a{Ra}+2\ip{Sa}w+2p\ip{Sa}b+2\ip{\tau_kw}b .
+\end{align*}
+Here $p\ip a{Ra}=-\ip a{(1+Y)a}$ by the definition of $Y$. So the terms with $a$ alone are
+$(p^2-1)\norm a^2-2\ip a{Ya}$ in $\norm z^2$, and
+\[
+  \sigma_m\norm a^2-(p^2-1)\norm a^2+2\ip a{Ya}=\ip a{(m-2+2Y)a}
+\]
+in $H$, because $\sigma_m-(p^2-1)=(m+1)(m-2)-m(m-2)=m-2$. The coefficients of $\norm b^2$ and $\norm w^2$ in $H$ are $m$ and
+$\kappa-1=1/m$. Finally,
+\[
+  \ip zV=\ip{a+pRa}V+\ip{\tau_kw}V=-\ip{Ya}V+\ip w{SV}.
+\]
+Inserting all this in \eqref{eq:Hraw} we get \eqref{eq:H}.
+\end{proof}
+
+In \eqref{eq:step} the two terms at the end are nonnegative, the last one by Lemma~\ref{lem:three}. The function $C$ can
+be chosen freely. In the next section we show that there is a $C$ with $H_k(a,b,w;V,C)\ge0$, whatever $a,b,w,V$ are
+(Lemma~\ref{lem:positive}). This is all we need.
+
+\begin{proof}[Proof of Proposition~\ref{prop:main}]
+We use downward induction on $k$. If $k=n-1$, then $m=2$, $\sigma_2=0$, $Y_{n-1}=0$, $R_{n-1}=-1$ and $S_{n-1}=0$. So
+\eqref{eq:rec} gives $w_{n-1}=g_{n-1}+\tau_{n-1}g_{n-1}=g_{n-1}+R_{n-1}g_{n-1}=0$, and $\Delta_{n-1}(g,V)=0$.
+
+Let $k\le n-2$, and suppose that $\Delta_{k+1}(g,V')\ge0$ for all functions $g$ and all $V'\in D_{k+1}$. Given $g$ and $V$, we
+choose $C$ as in Lemma~\ref{lem:positive}. Then all four terms on the right side of \eqref{eq:step} are nonnegative, the
+first one by the induction hypothesis for $V'=S_kC$. The function $C$ depends on $g$ and $V$. This is allowed, since the
+induction hypothesis holds for every $V'$.
+\end{proof}
+
+\section{The form is nonnegative}\label{sec:positive}
+
+In this section $1\le k\le n-2$, $m=n-k+1$, $p=m-1$ and $\kappa=(m+1)/m$. So $m\ge3$ and $p\ge2$.
+
+\begin{lemma}\label{lem:positive}
+Let $a,V\in D_k$ and $b,w\in D_{k+1}$. There is a $C\in D_k$ with $H_k(a,b,w;V,C)\ge0$. If $V=0$, then $C$ can be chosen
+such that, in addition, $H_k(a,b,w;0,C)=0$ implies the following:
+\begin{enumerate}
+\item[(a)] $Y_ka=0$.
+\item[(b)] If $a=0$, then $w=m\,\tau_kb$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We write $R,S,Y$ for $R_k,S_k,Y_k$.
+
+\medskip
+\emph{Splitting the form.} For $f\in D_{k+1}$ let $R'f$ be the part of $\tau_kf$ in $D_{k+1}$. The part in $D_k$ is $S^*f$,
+because $\ip{\tau_kf}{a'}=\ip f{\tau_ka'}=\ip f{Sa'}$ for all $a'\in D_k$. The operator $R'$ is self-adjoint like $R$, and
+$\tau_k^2=1$ on $D_k\oplus D_{k+1}$ gives
+\begin{equation}\label{eq:block}
+  R^2+S^*S=1,\qquad SR+R'S=0,\qquad SS^*+R'^2=1.
+\end{equation}
+
+Let $\varepsilon_1,\varepsilon_2,\dots$ be an orthonormal basis of $D_k$ with $R\varepsilon_i=\rho_i\varepsilon_i$. Then
+$Y\varepsilon_i=y_i\varepsilon_i$ with $y_i=-(1+p\rho_i)$, and $0\le y_i\le m-2$ by \eqref{eq:Y}. Put $s_i=\sqrt{1-\rho_i^2}$.
+The first equation in \eqref{eq:block} gives $\ip{S\varepsilon_i}{S\varepsilon_j}=\ip{\varepsilon_i}{(1-R^2)\varepsilon_j}$. So the
+functions $S\varepsilon_i$ are orthogonal to each other and have the norms $s_i$. For every $i$ with $s_i>0$ let
+$\varphi_i=S\varepsilon_i/s_i$. These functions are orthonormal, and the second equation gives $R'\varphi_i=-\rho_i\varphi_i$. Let
+$Z$ be the space of all $f\in D_{k+1}$ that are orthogonal to all $\varphi_i$. Since $R'$ is self-adjoint and maps the span
+of the $\varphi_i$ to itself, it maps $Z$ to itself. For $f\in Z$ we have $S^*f=0$, because
+$\ip{S^*f}{\varepsilon_i}=\ip f{S\varepsilon_i}=0$ for all $i$. So $\tau_kf=R'f$ for $f\in Z$, and $\norm{R'f}=\norm f$.
+
+Now we write
+\begin{gather*}
+  a=\sum_ia_i\varepsilon_i,\qquad V=\sum_iV_i\varepsilon_i,\qquad C=\sum_iC_i\varepsilon_i,\\
+  b=b_Z+\sum_{s_i>0}b_i\varphi_i,\qquad w=w_Z+\sum_{s_i>0}w_i\varphi_i
+\end{gather*}
+with real numbers $a_i,V_i,C_i,b_i,w_i$ and with $b_Z,w_Z\in Z$. We have $R\varepsilon_i=\rho_i\varepsilon_i$ and
+$Y\varepsilon_i=y_i\varepsilon_i$ for all $i$. If $s_i>0$, then $S\varepsilon_i=s_i\varphi_i$ and $R'\varphi_i=-\rho_i\varphi_i$, and if
+$s_i=0$, then $S\varepsilon_i=0$. Moreover $\ip{\tau_kw}b=\ip{R'w}b$. So $H_k$ is a sum of one term for $Z$ and of one term for
+every $i$. The number $C_i$ occurs only in the term for $i$. Therefore we can treat the terms one by one.
+
+\medskip
+\emph{The term for $Z$.} It is
+\begin{equation}\label{eq:Z}
+  m\norm{b_Z}^2+\frac1m\norm{w_Z}^2-2\ip{R'w_Z}{b_Z}=\frac1m\norm{w_Z-mR'b_Z}^2\ge0.
+\end{equation}
+
+\medskip
+\emph{The terms with $s_i>0$.} We omit the index $i$. From $y=-(1+p\rho)$ and $p=m-1$ we get
+\begin{equation}\label{eq:y}
+  -\rho=\frac{1+y}p,\qquad 1-\rho=\frac{m+y}p,\qquad s^2=(1-\rho)(1+\rho)=\frac{(m+y)(m-2-y)}{p^2}.
+\end{equation}
+So $s>0$ means that $y<m-2$. The term is
+\begin{equation}\label{eq:h}
+\begin{aligned}
+  h={}&(m-2+2y)a^2+mb^2+\frac{w^2}m-2ps\,ab-2s\,aw-\frac{2(1+y)}p\,wb\\
+  &+\frac{2(m+1)s}p\,wC-\frac{\kappa y(m+y)}p\,C^2+2\kappa y\,aV-2\kappa s\,wV+yV^2,
+\end{aligned}
+\end{equation}
+where $a,b,w,V,C$ are now real numbers.
+
+\smallskip
+\emph{Case $y=0$.} Then $p^2s^2=m(m-2)$, and $C$ occurs in $h$ only in the product $wC$. We choose $C$ such that this term
+cancels the products of $w$ with $a$, $b$ and $V$:
+\[
+  C=\frac p{m+1}\Bigl(a+\frac b{ps}+\kappa V\Bigr).
+\]
+Then $w^2/m$ is the only term with $w$ that is left, and there is no other term with $V$. So
+\begin{equation}\label{eq:casezero}
+  h=\frac{w^2}m+(m-2)a^2+mb^2-2\sqrt{m(m-2)}\,ab=\frac{w^2}m+\bigl(\sqrt m\,b-\sqrt{m-2}\,a\bigr)^2\ge0.
+\end{equation}
+
+\smallskip
+\emph{Case $0<y<m-2$.} Now the two terms with $C$ in \eqref{eq:h} form a concave quadratic polynomial in $C$. We choose the
+point where it is largest:
+\[
+  C=\frac{ms}{y(m+y)}\,w.
+\]
+By \eqref{eq:y} the two terms with $C$ then add up to
+\[
+  \frac{m(m+1)s^2}{py(m+y)}\,w^2=\frac{m(m+1)(m-2-y)}{p^3y}\,w^2 .
+\]
+We complete the squares for $V$ and for $b$:
+\begin{align*}
+  yV^2+2\kappa(ya-sw)V&=y\Bigl(V+\frac\kappa y(ya-sw)\Bigr)^2-\frac{\kappa^2}y(ya-sw)^2,\\
+  mb^2-2\Bigl(psa+\frac{1+y}pw\Bigr)b&=m\Bigl(b-\frac{ps}ma-\frac{1+y}{pm}w\Bigr)^2-\frac1m\Bigl(psa+\frac{1+y}pw\Bigr)^2 .
+\end{align*}
+This gives
+\begin{equation}\label{eq:squares}
+  h=y\Bigl(V+\frac\kappa y(ya-sw)\Bigr)^2+m\Bigl(b-\frac{ps}ma-\frac{1+y}{pm}w\Bigr)^2+Aa^2+2Baw+Ww^2
+\end{equation}
+with
+\begin{align*}
+  A&=m-2+2y-\kappa^2y-\frac{p^2s^2}m,\qquad B=-s+\kappa^2s-\frac{s(1+y)}m,\\
+  W&=\frac1m-\frac{\kappa^2s^2}y+\frac{m(m+1)(m-2-y)}{p^3y}-\frac{(1+y)^2}{p^2m}.
+\end{align*}
+These coefficients can be simplified. We have $\kappa^2=1+(2m+1)/m^2$, and \eqref{eq:y} gives
+\[
+  \frac{p^2s^2}m=m-2-\frac{y(2+y)}m,\qquad \frac1m-\frac{(1+y)^2}{p^2m}=\frac{p^2-(1+y)^2}{p^2m}=\frac{s^2}m .
+\]
+Hence
+\begin{equation}\label{eq:ABW}
+\begin{gathered}
+  A=\frac{y(m^2-1+my)}{m^2},\qquad B=\frac{s(m+1-my)}{m^2},\\
+  W=\frac{m-2-y}{p^2m^2}\Bigl(my-(2m+1)+\frac{m(m+1)}{py}\Bigr).
+\end{gathered}
+\end{equation}
+For $A$ and $B$ this is immediate. For $W$ we take out the factor $(m-2-y)/(p^2m^2)$ of $s^2/m$, of $\kappa^2s^2/y$ and of the
+third term. What remains is
+\begin{align*}
+  m(m+y)&-\frac{(m+1)^2(m+y)}y+\frac{m^3(m+1)}{py}\\
+  &=my-(2m+1)+\frac{m(m+1)}y\Bigl(\frac{m^2}p-(m+1)\Bigr),
+\end{align*}
+and $m^2-(m+1)p=1$.
+
+Clearly $A>0$. For the determinant \eqref{eq:ABW} and \eqref{eq:y} give
+\begin{align*}
+  AW-B^2={}&\frac{m-2-y}{p^2m^4}\Bigl[(m^2-1+my)\Bigl(my^2-(2m+1)y+\frac{m(m+1)}p\Bigr)\\
+  &\qquad\qquad\quad-(m+y)(m+1-my)^2\Bigr].
+\end{align*}
+Expanded in powers of $y$, and with $m^2-1=(m+1)p$, the two products in the bracket are
+\begin{gather*}
+  m^2y^3+m(m^2-2m-2)y^2+\Bigl(\frac{m^2(m+1)}p-(m^2-1)(2m+1)\Bigr)y+m(m+1)^2,\\
+  m^2y^3+m(m^2-2m-2)y^2+\bigl((m+1)^2-2m^2(m+1)\bigr)y+m(m+1)^2 .
+\end{gather*}
+Since $(m^2-1)(2m+1)+(m+1)^2=(m+1)\bigl((m-1)(2m+1)+m+1\bigr)=2m^2(m+1)$, their difference is $m^2(m+1)y/p$. So
+\begin{equation}\label{eq:det}
+  AW-B^2=\frac{(m+1)(m-2-y)\,y}{p^3m^2}>0 .
+\end{equation}
+Therefore $Aa^2+2Baw+Ww^2$ is positive definite, and by \eqref{eq:squares} we have $h\ge0$, with equality only if
+$a=b=w=V=0$.
+
+\medskip
+\emph{The terms with $s_i=0$.} Again we omit the index. Since $\rho\le-1/p<0$, we have $\rho=-1$ and $y=p-1=m-2$, and only
+$a$, $V$ and $C$ occur. The only term with $C$ is $-2\kappa(m-2)C^2$, so we choose $C=0$. What is left is
+\begin{equation}\label{eq:casetop}
+  (m-2)\bigl(3a^2+2\kappa aV+V^2\bigr)=(m-2)\bigl((V+\kappa a)^2+(3-\kappa^2)a^2\bigr)\ge0,
+\end{equation}
+because $\kappa\le4/3$ for $m\ge3$. This proves $H_k(a,b,w;V,C)\ge0$.
+
+\medskip
+\emph{Equality.} Let $V=0$, and suppose that $H_k=0$ for the $C$ that we have chosen. All terms are nonnegative, so all of
+them are $0$. In the case $0<y_i<m-2$ this gives $a_i=b_i=w_i=0$, and in the case $y_i=m-2$ it gives $a_i=0$. So $a_i\ne0$ is
+possible only if $y_i=0$, and hence $Ya=0$. This is (a). If $a=0$, then \eqref{eq:casezero} gives $b_i=w_i=0$ also for
+$y_i=0$. So $b,w\in Z$, and \eqref{eq:Z} gives $w=mR'b=m\tau_kb$. This is (b).
+\end{proof}
+
+Thus Proposition~\ref{prop:main} is proved, and with it the bound \eqref{eq:bound}.
+
+\section{Equality}\label{sec:equality}
+
+\begin{proposition}\label{prop:equality}
+Let $g\ne0$ be a function with mean $0$ and $\norm{A_1g}^2=(n+1)(n-2)\norm g^2$. Then $P$ is disconnected. If $n\ge3$, then
+moreover $g_1\ne0$, and $g_1(x)$ depends only on the connected component of $P$ that contains the letter $x_1$.
+\end{proposition}
+
+\begin{proof}
+If $n=2$, then $P$ is an antichain, because it is not a chain. So let $n\ge3$.
+
+\medskip
+\emph{The function $g_1$.} We use \eqref{eq:step} for $k=1$ and $V=0$, so that $m=n$, with the $C$ from
+Lemma~\ref{lem:positive}. Since $g_{\ge1}=g$ and $w_1=A_1g$, we have $\Delta_1(g,0)=0$. All four terms on the right side of
+\eqref{eq:step} are nonnegative, so all of them are $0$. This gives $H_1=0$ and $\tau_1u_i=ng_i$, that is, $u_i=n\tau_1g_i$
+for $3\le i\le n-1$. Let $a=g_1$. By Lemma~\ref{lem:positive}(a) we have $Y_1a=0$.
+
+Suppose that $a=0$. By Lemma~\ref{lem:positive}(b) the part of $w_2$ in $D_2$ is $n\tau_1g_2$. So
+$w_2=n\tau_1(g_2+g_3+\dots+g_{n-1})=n\tau_1g$, and \eqref{eq:rec} gives $A_1g=w_1=g+\tau_1w_2=(n+1)g$. Then
+$\norm{A_1g}^2=(n+1)^2\norm g^2>(n+1)(n-2)\norm g^2$, a contradiction. Hence $a\ne0$.
+
+\medskip
+\emph{Following $a$ through the word.} Let $a_1=a$, and let $a_{k+1}=S_ka_k\in D_{k+1}$ for $1\le k\le n-2$. We show that
+\[
+  Y_ka_k=0\quad(1\le k\le n-1),\qquad\beta_k(a_k)=0\quad(1\le k\le n-2).
+\]
+We know that $Y_1a_1=0$. Let $k\le n-2$ and $Y_ka_k=0$. Since $R_k$ and $Y_k$ commute, Lemma~\ref{lem:SYS} gives
+\[
+  \ip{a_{k+1}}{Y_{k+1}a_{k+1}}=-(n-k-1)\,\beta_k(a_k).
+\]
+The left side is nonnegative, the right side is nonpositive, and $n-k-1\ge1$. So both are $0$. Hence $\beta_k(a_k)=0$, and
+$Y_{k+1}a_{k+1}=0$ because $Y_{k+1}\ge0$.
+
+The equation $Y_ka_k=0$ means $R_ka_k=-\frac1{n-k}a_k$. So
+\[
+  a_{k+1}=\tau_ka_k-R_ka_k=\tau_ka_k+\frac1{n-k}a_k\qquad(1\le k\le n-2).
+\]
+We compare $a_k$ with the function $F_k(x)=a(x\cdot T_{k1})$, for $1\le k\le n-1$. The move $T_{k+1,1}$ first applies $\tau_k$
+and then does the same as $T_{k1}$. So $F_1=a$ and $F_{k+1}=\tau_kF_k$. By induction on $k$ we see that $a_k-F_k$ depends
+only on the first $k-1$ letters. For $k=1$ the difference is $0$. If the claim is true for $k$, then $\tau_k(a_k-F_k)=a_k-F_k$ by
+Lemma~\ref{lem:commute}(a), and
+\[
+  a_{k+1}-F_{k+1}=\tau_k(a_k-F_k)+\frac1{n-k}a_k=(a_k-F_k)+\frac1{n-k}a_k
+\]
+depends only on the first $k$ letters.
+
+By Lemma~\ref{lem:three}, $\beta_k(a_k)=0$ says that $a_k(x)=a_k(\tau_kx)$ for all words $x$ in which $x_k$ and $x_{k+1}$ are
+incomparable and both are below $x_{k+2}$. The words $x$ and $\tau_kx$ have the same first $k-1$ letters. So we can replace
+$a_k$ by $F_k$, and we get for $1\le k\le n-2$ and $x\in L$
+\begin{equation}\label{eq:F}
+  F_k(x)=F_k(\tau_kx)\quad\text{if $x_k$ and $x_{k+1}$ are incomparable and both are below $x_{k+2}$.}
+\end{equation}
+
+\medskip
+\emph{The values of $a$.} For a minimal element $i$ of $P$ let $a(i)$ be the value of $a$ on the words with first letter
+$i$. In the move $T_{k1}$ the letter at position $k$ walks to position $1$. Whenever a letter is stopped by its left neighbor,
+this neighbor is smaller, and it goes on instead. So the letter that arrives at position $1$ is a minimal element $i\le x_k$, and
+$F_k(x)=a(i)$.
+
+We claim that for every $\zeta\in P$ the function $a$ has the same value on all minimal elements $i\le\zeta$. We call this
+value $v(\zeta)$. The proof is by induction on the number of elements below $\zeta$. If $\zeta$ is minimal, there is nothing to
+show. Otherwise every minimal element below $\zeta$ is below or equal to an element that is covered by $\zeta$, and for the
+elements covered by $\zeta$ the claim is true by induction. So we have to show that $v(\xi)=v(\eta)$ for every two different
+elements $\xi$ and $\eta$ that are covered by $\zeta$. These two are incomparable. Let $J$ be the set of all elements below
+$\zeta$ except $\xi$ and $\eta$. If $d\in J$ and $d'<d$, then $d'$ is below $\zeta$, and it is neither $\xi$ nor $\eta$, since
+$\zeta$ covers these two. Thus $J$ contains with every element all smaller elements. The same is true for $J\cup\{\xi\}$,
+$J\cup\{\xi,\eta\}$ and $J\cup\{\xi,\eta,\zeta\}$. So there is a word $x\in L$ that begins with the elements of $J$ in some
+order, followed by $\xi$, $\eta$ and $\zeta$. With $k=|J|+1$ we have $x_k=\xi$, $x_{k+1}=\eta$, $x_{k+2}=\zeta$, and in particular
+$k\le n-2$. Since the letter at position $k$ of $\tau_kx$ is $\eta$, equation \eqref{eq:F} gives
+$v(\xi)=F_k(x)=F_k(\tau_kx)=v(\eta)$. This proves the claim.
+
+If $\zeta<\zeta'$ in $P$, then every minimal element that is below or equal to $\zeta$ is also below $\zeta'$, and so
+$v(\zeta)=v(\zeta')$. Hence $v$ is constant on every connected component of $P$. The value of $a$ at a word $x$ is
+$a(x_1)=v(x_1)$, so it depends only on the component that contains $x_1$. If $P$ were connected, $a$ would be constant. This is
+impossible, because $a$ has mean $0$ and is not $0$. So $P$ is disconnected.
+\end{proof}
+
+\section{The eigenfunctions}\label{sec:eigenfunctions}
+
+That $(1+1/n)(1-2/n)$ is an eigenvalue for every disconnected poset was proved in \cite[Corollary 3.6]{AST}, by a
+reduction to disjoint unions of chains. Here is a direct computation, which also gives the eigenfunctions.
+
+\begin{proposition}\label{prop:attained}
+Let $P$ be disconnected, and let $c:P\to\RR$ be constant on every component of $P$ with $\sum_{q\in P}c(q)=0$. Then the
+function $G_c(x)=\sum_{i=1}^ni\,c(x_i)$ has mean $0$ and satisfies $n^2MG_c=(n+1)(n-2)\,G_c$. If $c\ne0$, then $G_c\ne0$.
+\end{proposition}
+
+\begin{proof}
+Let $c_i$ be the function $c_i(x)=c(x_i)$ on $L$. Then $G_c=\sum_iic_i$ and $\sum_ic_i=0$. Comparable letters lie in the same
+component and have the same value of $c$. So in any case the values of $c$ along the word $\tau_kx$ are those along $x$ with
+the $k$th and the $(k+1)$st value exchanged. It follows that the values along $x\cdot T_{1j}$ and along $x\cdot T_{i1}$ are
+\[
+  c_2,\dots,c_j,c_1,c_{j+1},\dots,c_n\qquad\text{and}\qquad c_i,c_1,\dots,c_{i-1},c_{i+1},\dots,c_n,
+\]
+taken at $x$. Hence
+\[
+  G_c(x\cdot T_{1j})=G_c+j\,c_1-\sum_{l=1}^jc_l,\qquad
+  G_c(x\cdot T_{i1})=G_c-(i-1)c_i+\sum_{l=1}^{i-1}c_l,
+\]
+where the right sides are taken at $x$. We have $(A_1f)(x)=\sum_jf(x\cdot T_{1j})$ and $(A_1^*f)(x)=\sum_if(x\cdot T_{i1})$. Since
+$\sum_lc_l=0$, summing over $j$ and over $i$ gives
+\begin{align*}
+  A_1G_c&=nG_c+\frac{n(n+1)}2\,c_1-\sum_{l=1}^n(n+1-l)c_l=(n+1)G_c+\frac{n(n+1)}2\,c_1,\\
+  A_1^*G_c&=nG_c-\sum_{i=1}^n(i-1)c_i+\sum_{l=1}^n(n-l)c_l=(n-2)G_c .
+\end{align*}
+The first letter of $x\cdot T_{i1}$ has the value $c_i(x)$, so $A_1^*c_1=\sum_ic_i=0$. Together we get
+$n^2MG_c=A_1^*A_1G_c=(n+1)(n-2)G_c$. As an eigenfunction for an eigenvalue different from $1$, the function $G_c$ is
+orthogonal to the constants, so its mean is $0$.
+
+Let $c\ne0$. Then $c$ takes at least two different values, because its sum is $0$. So every word $x$ has two neighboring letters
+with $c(x_i)\ne c(x_{i+1})$. They lie in different components and are incomparable. Therefore $\tau_i$ exchanges them, and
+$G_c(\tau_ix)-G_c(x)=c(x_i)-c(x_{i+1})\ne0$. Hence $G_c\ne0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+By Lemma~\ref{lem:factor} all eigenvalues of $M$ are nonnegative. The bound \eqref{eq:bound} is Proposition~\ref{prop:main}
+for $k=1$ and $V=0$, and as we saw in Section~\ref{sec:operators} it implies \eqref{eq:conj}. By \eqref{eq:equality} equality
+holds in \eqref{eq:conj} if and only if there is a function $g\ne0$ with mean $0$ and equality in \eqref{eq:bound}. If there is
+one, then $P$ is disconnected by Proposition~\ref{prop:equality}. If $P$ is disconnected, then there is a $c\ne0$ as in
+Proposition~\ref{prop:attained}, and $g=G_c$ is such a function.
+
+Now let $P$ have $r\ge2$ components, and let $E$ be the eigenspace of $M$ for the eigenvalue $(1+1/n)(1-2/n)$. The functions $c$
+in Proposition~\ref{prop:attained} form a space of dimension $r-1$, and $c\mapsto G_c$ is an injective linear map from this space
+to $E$. So it is enough to show that $\dim E\le r-1$. All functions in $E$ have mean $0$. If $n=2$, then $r=2$ and $|L|=2$, and
+the functions with mean $0$ form a space of dimension $1$. Let $n\ge3$. By \eqref{eq:equality} and
+Proposition~\ref{prop:equality} the linear map $g\mapsto g_1$ is injective on $E$, and its values are functions with mean $0$
+that depend only on the component of the first letter. Every component contains a minimal element of $P$, and this element
+is the first letter of some word. So such a function is given by one number for each of the $r$ components, and that its
+mean is $0$ is one linear condition on these numbers, with positive coefficients. Hence $\dim E\le r-1$.
+\end{proof}
+
+\section{Programs}\label{sec:programs}
+
+Two programs accompany this paper as ancillary files. They are written in Python, need no other packages, and run for
+less than a minute each. All tests use exact arithmetic.
+
+The program \file{verify.py} makes a list of all posets with at most $6$ elements. For every poset with at most $5$ elements
+that is not a chain, and for the $271$ posets with $6$ elements that are not a chain and have at most $60$ linear extensions, it
+builds the matrix $n^2M$ from the definition \eqref{eq:M}. By elimination with whole numbers it shows that
+$(n+1)(n-2)-n^2M$ has no negative eigenvalue on the functions with mean $0$, and that $0$ is an eigenvalue of multiplicity $r-1$,
+where $r$ is the number of components. It also checks the eigenfunctions $G_c$, Lemmas~\ref{lem:first} and~\ref{lem:three}, and
+Lemma~\ref{lem:fishburn} for all posets with at most $6$ elements. For those of the posets above that have at most $60$ linear
+extensions, it checks Proposition~\ref{prop:main} for all $k$ as a statement about a form in $g$ and $V$ together.
+
+The program \file{second\_check.py} shares no code with the first one. For all posets with at most $5$ elements it finds
+the numbers of eigenvalues above the bound and equal to the bound from the characteristic polynomial of $n^2M$, and it
+checks Lemma~\ref{lem:factor}. It tests Lemma~\ref{lem:SYS} and the identity \eqref{eq:step} with random functions on
+$686$ naturally labeled posets with $3$ to $6$ elements, which are $235$ different posets up to isomorphism, and the
+formulas of Section~\ref{sec:positive} at many rational points. For all posets with at most $6$ elements it checks the
+last step of Section~\ref{sec:equality}, which leads from \eqref{eq:F} to the connected components.
+
+No computation is used in the proofs.
+
+\subsection*{Acknowledgments}
+The proofs, the programs and the text were made with generative AI tools under the author's direction. The author takes
+full responsibility for the contents.
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{AKS}
+A. Ayyer, S. Klee, and A. Schilling, Combinatorial Markov chains on linear extensions, \emph{J. Algebraic Combin.}
+\textbf{39} (2014), 853-881. \href{https://arxiv.org/abs/1205.7074}{arXiv:1205.7074}.
+
+\bibitem{AST}
+A. Ayyer, A. Schilling, and N. M. Thi\'ery, Spectral gap for random-to-random shuffling on linear extensions, \emph{Exp.
+Math.} \textbf{26} (2017), 22-30. \href{https://arxiv.org/abs/1412.7488}{arXiv:1412.7488}.
+
+\bibitem{BN}
+M. Bernstein and E. Nestoridi, Cutoff for random to random card shuffle, \emph{Ann. Probab.} \textbf{47} (2019),
+3303-3320. \href{https://arxiv.org/abs/1703.06210}{arXiv:1703.06210}.
+
+\bibitem{CP}
+S. H. Chan and I. Pak, Correlation inequalities for linear extensions, \emph{Adv. Math.} \textbf{458} (2024), 109954.
+\href{https://arxiv.org/abs/2211.16637}{arXiv:2211.16637}.
+
+\bibitem{DSC}
+P. Diaconis and L. Saloff-Coste, Comparison techniques for random walk on finite groups, \emph{Ann. Probab.} \textbf{21}
+(1993), 2131-2156. \href{https://doi.org/10.1214/aop/1176989013}{doi:10.1214/aop/1176989013}.
+
+\bibitem{DSCsurvey}
+P. Diaconis and L. Saloff-Coste, Random walks on finite groups: a survey of analytic techniques, in: \emph{Probability
+Measures on Groups and Related Structures, XI (Oberwolfach, 1994)}, World Scientific, River Edge, NJ, 1995, 44-75.
+
+\bibitem{DS}
+A. B. Dieker and F. V. Saliola, Spectral analysis of random-to-random Markov chains, \emph{Adv. Math.} \textbf{323} (2018),
+427-485. \href{https://arxiv.org/abs/1509.08580}{arXiv:1509.08580}.
+
+\bibitem{Fishburn}
+P. C. Fishburn, A correlational inequality for linear extensions of a poset, \emph{Order} \textbf{1} (1984), 127-137.
+\href{https://doi.org/10.1007/BF00565648}{doi:10.1007/BF00565648}.
+
+\bibitem{FKG}
+C. M. Fortuin, P. W. Kasteleyn, and J. Ginibre, Correlation inequalities on some partially ordered sets, \emph{Comm. Math.
+Phys.} \textbf{22} (1971), 89-103. \href{https://doi.org/10.1007/BF01651330}{doi:10.1007/BF01651330}.
+
+\bibitem{Stanley}
+R. P. Stanley, Two poset polytopes, \emph{Discrete Comput. Geom.} \textbf{1} (1986), 9-23.
+\href{https://doi.org/10.1007/BF02187680}{doi:10.1007/BF02187680}.
+
+\bibitem{Subag}
+E. Subag, A lower bound for the mixing time of the random-to-random insertions shuffle, \emph{Electron. J. Probab.}
+\textbf{18} (2013), no. 20. \href{https://arxiv.org/abs/1112.5847}{arXiv:1112.5847}.
+
+\bibitem{UR}
+J.-C. Uyemura-Reyes, \emph{Random walk, semi-direct products, and card shuffling}, Ph.D. thesis, Stanford University, 2002.
+
+\bibitem{Wang}
+H. Wang, Optimal mixing of random-to-random shuffling on linear extensions, preprint, version 1, 15 November 2026.
+\href{https://arxiv.org/abs/2611.19829v1}{arXiv:2611.19829v1}.
+
+\end{thebibliography}
+
+\end{document}
