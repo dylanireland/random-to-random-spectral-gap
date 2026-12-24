@@ -2,7 +2,7 @@
 
 By Dylan Ireland, December 2026. Not peer reviewed. Corrections are welcome: please open an issue.
 
-<!-- paper: add the Hexagon link here -->
+The paper is on Hexagon: [hexagon:2612.07343](https://hexagonmath.org/2612.07343).
 
 In 2014 A. Ayyer, A. Schilling and N. M. Thiéry asked how fast a certain way of shuffling cards mixes when
 some cards have to stay before others [1]. They conjectured an exact bound for its speed, the same for
