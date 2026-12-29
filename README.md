@@ -66,7 +66,7 @@ the multiplicity in whole numbers, without rounding. It also checks lemmas of th
     python3 second_check.py
 
 This takes about half a minute. It shares no code with the first program, counts the eigenvalues in another
-way for up to 5 cards, and tests the steps of the proof. Both programs run on GitHub after every change.
+way for up to 5 cards, and tests the steps of the proof.
 
 The programs only cover small cases. That the statement holds for every number of cards rests on the proof,
 which does not use them.
